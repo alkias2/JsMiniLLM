@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TransformerBlock - Improved Word-Level LLM</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="../css/base.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" rel="stylesheet">
+</head>
+<body>
+
+<div class="container doc-container-padding">
+    <div class="doc-shell">
+        <aside class="doc-sidebar">
+            <h5>TransformerBlock</h5>
+            <div class="doc-nav-title">ΤΕΚΜΗΡΙΩΣΗ</div>
+            <ul class="doc-nav-list">
+                <li><a class="doc-nav-link" href="Index.html">ΕΠΙΣΚΟΠΗΣΗ</a></li>
+                <li><a class="doc-nav-link" href="Tokenizer.html">TOKENIZER</a></li>
+                <li><a class="doc-nav-link" href="MatrixOps.html">MATRIXOPS</a></li>
+                <li><a class="doc-nav-link" href="LayerNorm.html">LAYERNORM</a></li>
+                <li><a class="doc-nav-link" href="EmbeddingLayer.html">EMBEDDINGLAYER</a></li>
+                <li><a class="doc-nav-link" href="PositionalEncoding.html">POSITIONALENCODING</a></li>
+                <li><a class="doc-nav-link" href="SimplifiedAttention.html">SIMPLIFIEDATTENTION</a></li>
+                <li><a class="doc-nav-link" href="FeedForward.html">FEEDFORWARD</a></li>
+                <li><a class="doc-nav-link active" href="TransformerBlock.html">TRANSFORMERBLOCK</a></li>
+                <li><a class="doc-nav-link" href="ImprovedWordLLM.html">IMPROVEDWORDLLM</a></li>
+            </ul>
+            <div class="doc-nav-title">ΣΕΛΙΔΑ</div>
+            <ul class="doc-nav-list">
+                <li><a class="doc-nav-link" href="#position">1. ΘΕΣΗ ΣΤΟ ΔΙΑΓΡΑΜΜΑ</a></li>
+                <li><a class="doc-nav-link" href="#mapping">2. ΘΕΩΡΗΤΙΚΟ COMPONENT</a></li>
+                <li><a class="doc-nav-link" href="#what">3. ΤΙ ΚΑΝΕΙ</a></li>
+                <li><a class="doc-nav-link" href="#code">4. ΚΩΔΙΚΑΣ</a></li>
+                <li><a class="doc-nav-link" href="#examples">5. ΠΑΡΑΔΕΙΓΜΑΤΑ</a></li>
+                <li><a class="doc-nav-link" href="#simplifications">6. ΑΠΛΟΠΟΙΗΣΕΙΣ</a></li>
+                <li><a class="doc-nav-link" href="#optimizations">7. ΒΕΛΤΙΣΤΟΠΟΙΗΣΕΙΣ</a></li>
+            </ul>
+        </aside>
+
+        <main class="doc-main">
+            <h1>TransformerBlock</h1>
+            <p class="meta-line">Last Updated: 2026-02-16</p>
+
+            <div id="position" class="section-title">1. Θέση στο Διάγραμμα Ροής</div>
+            <ul>
+                <li>Προηγείται: PositionalEncoding</li>
+                <li>Ακολουθεί: Output Projection</li>
+                <li>Ρόλος: Συνδυάζει attention + FFN + LayerNorm</li>
+            </ul>
+
+            <div id="mapping" class="section-title">2. Αντιστοίχιση με Θεωρητικά Components</div>
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead class="table-light"><tr><th>Υλοποίηση</th><th>Θεωρητικό Component</th></tr></thead>
+                    <tbody><tr><td>TransformerBlock</td><td>Transformer Layer</td></tr></tbody>
+                </table>
+            </div>
+
+            <div id="what" class="section-title">3. Τι Κάνει</div>
+            <div class="info-box"><strong>Απλή περιγραφή:</strong> Είναι το βασικό block του Transformer με attention, residuals και normalization.</div>
+            <div class="theory-box"><strong>Τεχνική περιγραφή:</strong> Attention → Add & Norm → FFN → Add & Norm.</div>
+            <p><strong>Μαθηματικά:</strong> $LN(x+Attn(x))$ και $LN(y+FFN(y))$.</p>
+
+            <div id="code" class="section-title">4. Αναλυτική Παρουσίαση Κώδικα</div>
+            <div class="code-block"><pre><code class="language-javascript">class TransformerBlock {
+    constructor(embeddingDim, numHeads, dropoutRate = 0.1) {
+        this.attention = new SimplifiedAttention(embeddingDim, numHeads);
+        this.feedForward = new FeedForward(embeddingDim);
+        this.layerNorm1 = new LayerNorm(embeddingDim);
+        this.layerNorm2 = new LayerNorm(embeddingDim);
+        this.dropoutRate = dropoutRate;
+    }
+
+    forward(x, training = false) {
+        const attnOut = this.attention.forward(x);
+        const attnWithResidual = MatrixOps.add(x, attnOut);
+        const norm1 = this.layerNorm1.forward(attnWithResidual);
+
+        const ffOut = this.feedForward.forward(norm1);
+        const ffWithResidual = MatrixOps.add(norm1, ffOut);
+        const norm2 = this.layerNorm2.forward(ffWithResidual);
+
+        if (training && this.dropoutRate > 0) {
+            return norm2.map(row =>
+                row.map(val => Math.random() > this.dropoutRate ? val / (1 - this.dropoutRate) : 0)
+            );
+        }
+        return norm2;
+    }
+}</code></pre></div>
+
+            <div id="examples" class="section-title">5. Παραδείγματα</div>
+            <p><strong>Απλό:</strong> Παίρνει embeddings και επιστρέφει context-aware embeddings.</p>
+            <p><strong>Επιστημονικό:</strong> Πολυπλοκότητα $O(n^2 d + n d^2)$.</p>
+
+            <div id="simplifications" class="section-title">6. Απλοποίηση σε Σχέση με Πλήρη Υλοποίηση</div>
+            <div class="warning-box">
+                <ul>
+                    <li>Single-matrix attention (χωρίς split heads).</li>
+                    <li>Simplified dropout.</li>
+                </ul>
+            </div>
+
+            <div id="optimizations" class="section-title">7. Πιθανές Βελτιστοποιήσεις</div>
+            <ul>
+                <li>Πραγματικό multi-head split.</li>
+                <li>Pre-LN variant για σύγκριση σταθερότητας.</li>
+            </ul>
+        </main>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+    hljs.highlightAll();
+</script>
+
+</body>
+</html>

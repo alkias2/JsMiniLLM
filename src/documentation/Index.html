@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Improved Word-Level LLM - Overview</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Core project styles -->
+    <link href="../css/base.css" rel="stylesheet">
+    <!-- Highlight.js (light theme) -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" rel="stylesheet">
+</head>
+<body>
+
+<div class="container doc-container-padding">
+    <div class="doc-shell">
+        <aside class="doc-sidebar">
+            <h5>Improved Word-Level LLM</h5>
+            <div class="doc-nav-title">ΤΕΚΜΗΡΙΩΣΗ</div>
+            <ul class="doc-nav-list">
+                <li><a class="doc-nav-link active" href="Index.html">ΕΠΙΣΚΟΠΗΣΗ</a></li>
+                <li><a class="doc-nav-link" href="Tokenizer.html">TOKENIZER</a></li>
+                <li><a class="doc-nav-link" href="MatrixOps.html">MATRIXOPS</a></li>
+                <li><a class="doc-nav-link" href="LayerNorm.html">LAYERNORM</a></li>
+                <li><a class="doc-nav-link" href="EmbeddingLayer.html">EMBEDDINGLAYER</a></li>
+                <li><a class="doc-nav-link" href="PositionalEncoding.html">POSITIONALENCODING</a></li>
+                <li><a class="doc-nav-link" href="SimplifiedAttention.html">SIMPLIFIEDATTENTION</a></li>
+                <li><a class="doc-nav-link" href="FeedForward.html">FEEDFORWARD</a></li>
+                <li><a class="doc-nav-link" href="TransformerBlock.html">TRANSFORMERBLOCK</a></li>
+                <li><a class="doc-nav-link" href="ImprovedWordLLM.html">IMPROVEDWORDLLM</a></li>
+            </ul>
+            <div class="doc-nav-title">ΣΕΛΙΔΑ</div>
+            <ul class="doc-nav-list">
+                <li><a class="doc-nav-link" href="#purpose">1. ΣΚΟΠΟΣ</a></li>
+                <li><a class="doc-nav-link" href="#theory">2. ΘΕΩΡΙΑ LLM</a></li>
+                <li><a class="doc-nav-link" href="#theory-vs-impl">3. ΘΕΩΡΙΑ vs ΥΛΟΠΟΙΗΣΗ</a></li>
+                <li><a class="doc-nav-link" href="#diagram">4. ΔΙΑΓΡΑΜΜΑ ΡΟΗΣ</a></li>
+                <li><a class="doc-nav-link" href="#demo">5. ΣΥΝΔΕΣΗ ΜΕ DEMO</a></li>
+                <li><a class="doc-nav-link" href="#next">6. ΕΠΟΜΕΝΑ ΒΗΜΑΤΑ</a></li>
+            </ul>
+        </aside>
+
+        <main class="doc-main">
+            <h1>Improved Word-Level LLM - Overview</h1>
+            <p class="meta-line">Last Updated: 2026-02-16</p>
+
+            <div id="purpose" class="section-title">1. Σκοπός της Εργασίας</div>
+            <p>Το Improved Word-Level LLM είναι ένα εκπαιδευτικό project που εξηγεί τα βασικά components ενός Transformer LLM με πραγματική εκπαίδευση. Στόχος του είναι να συνδέσει θεωρία και κώδικα σε μορφή εύκολη για μάθηση.</p>
+
+            <div class="info-box">
+                <strong>Γιατί δημιουργήθηκε:</strong>
+                <ul>
+                    <li>Οπτικοποίηση της ροής από κείμενο σε προβλέψεις.</li>
+                    <li>Εκπαιδευτική εισαγωγή στον μηχανισμό self-attention.</li>
+                    <li>Κατανόηση του training loop (loss, gradients, updates).</li>
+                </ul>
+            </div>
+
+            <div class="warning-box">
+                <strong>Όρια και απλοποιήσεις:</strong>
+                <ul>
+                    <li>Word-level tokenizer (όχι subword).</li>
+                    <li>Απλοποιημένο backpropagation για attention.</li>
+                    <li>Μικρό context window και μικρό μοντέλο.</li>
+                </ul>
+            </div>
+
+            <div id="theory" class="section-title">2. Βασική Θεωρία LLM</div>
+
+            <div class="theory-box">
+                <strong>Large Language Models:</strong> μαθαίνουν πιθανότητες για την επόμενη λέξη σε μια ακολουθία. Ο στόχος είναι να υπολογίζουν $P(w_t | w_{1..t-1})$.
+            </div>
+
+            <h5>Transformer Architecture</h5>
+            <p>Ο Transformer χρησιμοποιεί self-attention αντί για recurrent δομές, επιτρέποντας παράλληλη επεξεργασία και αποτελεσματικότερη διαχείριση context.</p>
+
+            <h5>Self-Attention</h5>
+            <div class="code-block">Attention(Q, K, V) = softmax((QK^T) / sqrt(d_k)) V</div>
+
+            <h5>Embeddings</h5>
+            <p>Μετατρέπουν token IDs σε πυκνά διανύσματα που περιέχουν σημασιολογική πληροφορία.</p>
+
+            <h5>Positional Encoding</h5>
+            <p>Προσθέτει πληροφορία θέσης ώστε το μοντέλο να καταλαβαίνει τη σειρά των λέξεων.</p>
+
+            <h5>Feed Forward Networks</h5>
+            <p>Επεξεργάζονται κάθε token ανεξάρτητα μετά το attention, εισάγοντας μη γραμμικότητα.</p>
+
+            <h5>Layer Normalization</h5>
+            <p>Σταθεροποιεί την εκπαίδευση και προλαμβάνει το exploding/vanishing gradients.</p>
+
+            <h5>Training, Loss, Perplexity</h5>
+            <p>Η εκπαίδευση βασίζεται σε cross-entropy loss. Το perplexity είναι $exp(loss)$ και μετρά την αβεβαιότητα του μοντέλου.</p>
+
+            <div id="theory-vs-impl" class="section-title">3. Διαχωρισμός Θεωρίας vs Υλοποίησης</div>
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Θεωρία</th>
+                            <th>Υλοποίηση σε αυτό το project</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Subword tokenizer (BPE)</td>
+                            <td>Word-level tokenizer</td>
+                        </tr>
+                        <tr>
+                            <td>Full attention backprop</td>
+                            <td>Simplified updates</td>
+                        </tr>
+                        <tr>
+                            <td>Large context window</td>
+                            <td>8 tokens (demo)</td>
+                        </tr>
+                        <tr>
+                            <td>Large vocab size</td>
+                            <td>Μικρό vocabulary από το corpus</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="diagram" class="section-title">4. Διάγραμμα Ροής Αρχιτεκτονικής</div>
+            <div class="diagram-card">
+                <img src="assets/architecture-diagram.svg" alt="Architecture Diagram">
+            </div>
+
+            <div id="demo" class="section-title">5. Πρακτική Σύνδεση με το Demo</div>
+            <p>Το demo επιτρέπει training και generation σε πραγματικό χρόνο. Μπορείς να πειραματιστείς με παραμέτρους (embedding dim, heads, layers) και να δεις την επίδραση σε loss και perplexity.</p>
+
+            <div id="next" class="section-title">6. Επόμενα Βήματα</div>
+            <p>Τα επιμέρους αρχεία τεκμηρίωσης αναλύουν κάθε component σε βάθος, με θεωρία, κώδικα, παραδείγματα και πιθανές βελτιστοποιήσεις.</p>
+        </main>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+    hljs.highlightAll();
+</script>
+
+</body>
+</html>

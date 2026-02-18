@@ -1,0 +1,85 @@
+<svg width="1200" height="680" viewBox="0 0 1200 680" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f5f7ff" />
+      <stop offset="100%" stop-color="#eef2ff" />
+    </linearGradient>
+    <linearGradient id="primary" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#667eea" />
+      <stop offset="100%" stop-color="#764ba2" />
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0f172a" flood-opacity="0.18" />
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="680" rx="24" fill="url(#bg)" />
+
+  <text x="50" y="60" font-family="Open Sans, Arial, sans-serif" font-size="26" font-weight="700" fill="#1f2937">
+    Improved Word-Level LLM - Architecture Flow
+  </text>
+
+  <!-- Row 1: Tokenizer -->
+  <rect x="70" y="110" width="220" height="70" rx="14" fill="url(#primary)" filter="url(#shadow)" />
+  <text x="180" y="152" text-anchor="middle" font-family="Open Sans, Arial, sans-serif" font-size="18" fill="#ffffff" font-weight="700">Tokenizer</text>
+
+  <!-- Row 2: Embedding + Positional -->
+  <rect x="330" y="110" width="240" height="70" rx="14" fill="#ffffff" stroke="#c7d2fe" stroke-width="2" filter="url(#shadow)" />
+  <text x="450" y="138" text-anchor="middle" font-family="Open Sans, Arial, sans-serif" font-size="16" fill="#1f2937" font-weight="700">Embedding</text>
+  <text x="450" y="162" text-anchor="middle" font-family="Open Sans, Arial, sans-serif" font-size="13" fill="#6b7280">+ Positional Encoding</text>
+
+  <!-- Row 3: Transformer Block -->
+  <rect x="610" y="90" width="500" height="110" rx="18" fill="#ffffff" stroke="#c7d2fe" stroke-width="2" filter="url(#shadow)" />
+  <text x="860" y="120" text-anchor="middle" font-family="Open Sans, Arial, sans-serif" font-size="16" fill="#1f2937" font-weight="700">Transformer Block (x N)</text>
+
+  <rect x="640" y="135" width="200" height="45" rx="10" fill="#eef2ff" stroke="#a5b4fc" />
+  <text x="740" y="163" text-anchor="middle" font-family="Open Sans, Arial, sans-serif" font-size="13" fill="#1f2937">Multi-Head Attention</text>
+
+  <rect x="870" y="135" width="200" height="45" rx="10" fill="#eef2ff" stroke="#a5b4fc" />
+  <text x="970" y="163" text-anchor="middle" font-family="Open Sans, Arial, sans-serif" font-size="13" fill="#1f2937">Feed Forward + LayerNorm</text>
+
+  <!-- Row 4: Output -->
+  <rect x="70" y="260" width="220" height="70" rx="14" fill="#ffffff" stroke="#c7d2fe" stroke-width="2" filter="url(#shadow)" />
+  <text x="180" y="288" text-anchor="middle" font-family="Open Sans, Arial, sans-serif" font-size="15" fill="#1f2937" font-weight="700">Output Projection</text>
+  <text x="180" y="312" text-anchor="middle" font-family="Open Sans, Arial, sans-serif" font-size="13" fill="#6b7280">Logits</text>
+
+  <rect x="330" y="260" width="220" height="70" rx="14" fill="#ffffff" stroke="#c7d2fe" stroke-width="2" filter="url(#shadow)" />
+  <text x="440" y="288" text-anchor="middle" font-family="Open Sans, Arial, sans-serif" font-size="15" fill="#1f2937" font-weight="700">Softmax</text>
+  <text x="440" y="312" text-anchor="middle" font-family="Open Sans, Arial, sans-serif" font-size="13" fill="#6b7280">Probabilities</text>
+
+  <rect x="590" y="260" width="220" height="70" rx="14" fill="url(#accent)" filter="url(#shadow)" />
+  <text x="700" y="295" text-anchor="middle" font-family="Open Sans, Arial, sans-serif" font-size="16" fill="#ffffff" font-weight="700">Loss</text>
+  <text x="700" y="315" text-anchor="middle" font-family="Open Sans, Arial, sans-serif" font-size="13" fill="#ecfdf5">Cross-Entropy</text>
+
+  <rect x="850" y="260" width="260" height="70" rx="14" fill="#ffffff" stroke="#c7d2fe" stroke-width="2" filter="url(#shadow)" />
+  <text x="980" y="288" text-anchor="middle" font-family="Open Sans, Arial, sans-serif" font-size="15" fill="#1f2937" font-weight="700">Backpropagation</text>
+  <text x="980" y="312" text-anchor="middle" font-family="Open Sans, Arial, sans-serif" font-size="13" fill="#6b7280">Adam Updates</text>
+
+  <!-- Arrows Row 1 -->
+  <line x1="290" y1="145" x2="330" y2="145" stroke="#4f46e5" stroke-width="3" marker-end="url(#arrow)" />
+  <line x1="570" y1="145" x2="610" y2="145" stroke="#4f46e5" stroke-width="3" marker-end="url(#arrow)" />
+
+  <!-- Arrows Row 3 to Row 4 -->
+  <line x1="860" y1="200" x2="860" y2="240" stroke="#4f46e5" stroke-width="3" marker-end="url(#arrow)" />
+  <line x1="860" y1="240" x2="180" y2="240" stroke="#4f46e5" stroke-width="3" marker-end="url(#arrow)" />
+
+  <!-- Arrows Row 4 -->
+  <line x1="290" y1="295" x2="330" y2="295" stroke="#4f46e5" stroke-width="3" marker-end="url(#arrow)" />
+  <line x1="550" y1="295" x2="590" y2="295" stroke="#4f46e5" stroke-width="3" marker-end="url(#arrow)" />
+  <line x1="810" y1="295" x2="850" y2="295" stroke="#4f46e5" stroke-width="3" marker-end="url(#arrow)" />
+
+  <!-- Arrow marker -->
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L6,3 z" fill="#4f46e5" />
+    </marker>
+  </defs>
+
+  <text x="70" y="400" font-family="Open Sans, Arial, sans-serif" font-size="14" fill="#6b7280">
+    Notes: Causal masking applied inside attention. Residual connections + LayerNorm keep training stable.
+  </text>
+</svg>
